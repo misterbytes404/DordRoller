@@ -22,8 +22,9 @@ WORKDIR /app/gm-client
 # Copy package files first for better caching
 COPY gm-client/package.json gm-client/pnpm-lock.yaml ./
 
-# Install pnpm and dependencies
-RUN corepack enable && corepack prepare pnpm@latest --activate
+# Pin pnpm to the version that wrote these lockfiles. pnpm 12 ignores
+# package.json "pnpm.overrides", which makes --frozen-lockfile fail.
+RUN corepack enable && corepack prepare pnpm@10.23.0 --activate
 RUN pnpm install --frozen-lockfile
 
 # Copy source and build
@@ -39,7 +40,7 @@ WORKDIR /app/player-client
 
 COPY player-client/package.json player-client/pnpm-lock.yaml ./
 
-RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN corepack enable && corepack prepare pnpm@10.23.0 --activate
 RUN pnpm install --frozen-lockfile
 
 COPY player-client/ ./
@@ -56,7 +57,7 @@ ENV NODE_ENV=production
 WORKDIR /app
 
 # Install pnpm
-RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN corepack enable && corepack prepare pnpm@10.23.0 --activate
 
 # Copy backend package files
 COPY backend/package.json backend/pnpm-lock.yaml ./
