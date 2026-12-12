@@ -45,10 +45,23 @@ if (!fs.existsSync(srcDir)) {
 
 fs.mkdirSync(outDir, { recursive: true });
 
+const srcRoot = path.resolve(srcDir);
+const outRoot = path.resolve(outDir);
+
+function resolveInside(root, target) {
+  const resolved = path.resolve(target);
+  const relative = path.relative(root, resolved);
+  if (relative.startsWith('..') || path.isAbsolute(relative)) {
+    console.error('Refusing to use a path outside the allowed folder:', resolved);
+    process.exit(1);
+  }
+  return resolved;
+}
+
 for (let i = 1; i <= frames; i++) {
   const name = `d20_${String(i).padStart(2, '0')}.png`;
-  const from = path.join(srcDir, name);
-  const to = path.join(outDir, name);
+  const from = resolveInside(srcRoot, path.join(srcRoot, name));
+  const to = resolveInside(outRoot, path.join(outRoot, name));
   if (!fs.existsSync(from)) {
     console.error('Missing', from);
     process.exit(1);

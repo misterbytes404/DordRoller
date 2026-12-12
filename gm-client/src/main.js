@@ -1,4 +1,5 @@
 import { io } from 'socket.io-client';
+import DOMPurify from 'dompurify';
 import { DiceRoller } from './modules/diceRoller.js';
 import { MonsterTracker } from './modules/monsterTracker.js';
 import { PlayerTracker } from './modules/playerTracker.js';
@@ -101,7 +102,7 @@ function showUserDropdown() {
   const userDropdown = document.createElement('div');
   userDropdown.id = 'user-dropdown';
   userDropdown.className = 'user-dropdown';
-  userDropdown.innerHTML = `
+  userDropdown.innerHTML = DOMPurify.sanitize(`
     <button class="user-dropdown-btn" id="user-dropdown-toggle">
       ${currentUser.avatarUrl ? `<img src="${currentUser.avatarUrl}" alt="Avatar" class="user-avatar-small">` : '<i class="fa-solid fa-user"></i>'}
       <span>${currentUser.displayName}</span>
@@ -115,7 +116,7 @@ function showUserDropdown() {
         <i class="fa-solid fa-sign-out-alt"></i> Logout
       </button>
     </div>
-  `;
+  `);
   
   // Add styles
   if (!document.getElementById('user-dropdown-styles')) {

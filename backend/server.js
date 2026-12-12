@@ -47,6 +47,29 @@ app.use(cors({
 app.use(cookieParser());
 app.use(express.json());
 
+// Cookie-authenticated writes must come from this app. Browsers send Origin
+// on cross-site requests; non-browser clients (health checks, curl) omit it.
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+function allowedOrigins() {
+  if (process.env.NODE_ENV === 'production') {
+    return new Set([process.env.CORS_ORIGIN].filter(Boolean));
+  }
+  return new Set([
+    'http://localhost:5173',
+    'http://localhost:5175',
+    'http://localhost:3000',
+    'http://127.0.0.1:5173',
+    'http://127.0.0.1:5175',
+    'http://127.0.0.1:3000'
+  ]);
+}
+app.use((req, res, next) => {
+  if (SAFE_METHODS.has(req.method)) return next();
+  const origin = req.get('origin');
+  if (!origin || allowedOrigins().has(origin)) return next();
+  return res.status(403).json({ error: 'Cross-origin request blocked' });
+});
+
 // Determine if running in Docker (production) or development
 const isDocker = process.env.NODE_ENV === 'production';
 

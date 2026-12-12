@@ -84,9 +84,12 @@ function formatDate(dateString) {
 // Escape HTML to prevent XSS
 function escapeHtml(text) {
     if (!text) return '';
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
 // Create room card element
@@ -105,21 +108,25 @@ function createRoomCard(room, isGM = false) {
         </div>
         <div class="room-card-body">
             ${isGM 
-                ? `<span class="room-stat"><i class="fa-solid fa-users"></i> ${room.player_count || 0} players</span>`
+                ? `<span class="room-stat"><i class="fa-solid fa-users"></i> ${escapeHtml(room.player_count || 0)} players</span>`
                 : `<span class="room-stat"><i class="fa-solid fa-crown"></i> GM: ${escapeHtml(room.gm_name || room.gmName || 'Unknown')}</span>`
             }
         </div>
         <div class="room-card-actions">
-            <button class="btn btn-small btn-primary" onclick="joinRoom('${escapeHtml(roomCode)}', ${isGM})">
+            <button type="button" class="btn btn-small btn-primary join-room-btn">
                 <i class="fa-solid fa-sign-in-alt"></i> ${isGM ? 'Open' : 'Join'}
             </button>
             ${isGM ? `
-            <button class="btn btn-small btn-danger" onclick="deleteRoom('${room.id}', '${escapeHtml(roomName).replace(/'/g, "\\'")}')">
+            <button type="button" class="btn btn-small btn-danger delete-room-btn">
                 <i class="fa-solid fa-trash"></i> Delete
             </button>
             ` : ''}
         </div>
     `;
+
+    card.querySelector('.join-room-btn').addEventListener('click', () => joinRoom(roomCode, isGM));
+    const deleteBtn = card.querySelector('.delete-room-btn');
+    if (deleteBtn) deleteBtn.addEventListener('click', () => deleteRoom(room.id, roomName));
     return card;
 }
 

@@ -11,7 +11,7 @@
     "dev:player": "cd player-client && pnpm dev"
   },
   "devDependencies": {
-    "concurrently": "^8.2.2"
+    "concurrently": "^10.1.0"
   },
   "repository": {
     "type": "git",

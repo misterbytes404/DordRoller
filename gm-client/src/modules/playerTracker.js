@@ -1,4 +1,5 @@
 // Player Tracker - Real-time player list and character sheet viewing
+import DOMPurify from 'dompurify';
 
 export class PlayerTracker {
   constructor(socket) {
@@ -91,7 +92,7 @@ export class PlayerTracker {
         ? `Lvl ${player.level} ${player.race} ${player.class}`
         : '—';
 
-      row.innerHTML = `
+      row.innerHTML = DOMPurify.sanitize(`
         <td class="status-cell">${statusIcon}</td>
         <td class="character-name">${this.escapeHtml(player.characterName)}</td>
         <td class="player-name">${this.escapeHtml(player.playerName)}</td>
@@ -103,7 +104,7 @@ export class PlayerTracker {
             <i class="fa-solid fa-eye"></i> View
           </button>
         </td>
-      `;
+      `);
 
       tbody.appendChild(row);
     });
@@ -133,7 +134,7 @@ export class PlayerTracker {
     modalTitle.textContent = `${sheetData.characterName || 'Unknown'}'s Character Sheet`;
 
     // Build the condensed sheet view
-    modalBody.innerHTML = this.buildCondensedSheetHTML(sheetData);
+    modalBody.innerHTML = DOMPurify.sanitize(this.buildCondensedSheetHTML(sheetData));
 
     // Show modal
     modal.classList.remove('hidden');
@@ -360,9 +361,11 @@ export class PlayerTracker {
 
   escapeHtml(text) {
     if (text === null || text === undefined) return '—';
-    const str = String(text);
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 }

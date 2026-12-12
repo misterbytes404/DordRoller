@@ -12,11 +12,29 @@ dotenv.config({ path: path.join(__dirname, '..', '.env') });
 
 const { Pool } = pg;
 
+// Production verifies the database certificate. Local Postgres and the
+// Docker Compose database have no TLS, so set DATABASE_SSL=disable there.
+// Hosts whose CA is not in Node's trust store (some Railway setups) can set
+// DATABASE_SSL_REJECT_UNAUTHORIZED=false, or provide DATABASE_CA_CERT.
+function databaseSsl() {
+  if (process.env.DATABASE_SSL === 'disable' || process.env.NODE_ENV !== 'production') {
+    return false;
+  }
+
+  const ssl = {
+    rejectUnauthorized: process.env.DATABASE_SSL_REJECT_UNAUTHORIZED !== 'false'
+  };
+  if (process.env.DATABASE_CA_CERT) {
+    ssl.ca = process.env.DATABASE_CA_CERT.replace(/\\n/g, '\n');
+  }
+  return ssl;
+}
+
 // Create connection pool - support both DATABASE_URL and individual vars
 const poolConfig = process.env.DATABASE_URL 
   ? {
       connectionString: process.env.DATABASE_URL,
-      ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
+      ssl: databaseSsl()
     }
   : {
       host: process.env.DB_HOST || 'localhost',
@@ -24,7 +42,7 @@ const poolConfig = process.env.DATABASE_URL
       database: process.env.DB_NAME || 'dordroller',
       user: process.env.DB_USER || 'postgres',
       password: process.env.DB_PASSWORD,
-      ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
+      ssl: databaseSsl()
     };
 
 const pool = new Pool(poolConfig);

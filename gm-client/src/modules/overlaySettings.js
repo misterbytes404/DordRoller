@@ -1,4 +1,5 @@
 // Overlay Settings — GM controls for OBS health bar overlay
+import DOMPurify from 'dompurify';
 
 const API_URL = `${window.location.origin}/api`;
 
@@ -927,7 +928,7 @@ export class OverlaySettings {
       });
     }
 
-    container.innerHTML = html;
+    container.innerHTML = DOMPurify.sanitize(html);
 
     container.querySelectorAll('.entity-visibility-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -945,9 +946,13 @@ export class OverlaySettings {
   }
 
   escapeHtml(str) {
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   escapeAttr(str) {

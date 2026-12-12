@@ -1,4 +1,5 @@
 // MVP 2: Monster tracking functionality (UI-focused with database persistence)
+import DOMPurify from 'dompurify';
 
 // Dynamic API base URL - works in both dev and production
 const API_URL = `${window.location.origin}/api`;
@@ -633,7 +634,7 @@ export class MonsterTracker {
 
       const infoSpan = document.createElement('span');
       infoSpan.className = 'monster-search-info';
-      infoSpan.innerHTML = `<i class="fa-solid fa-star custom-star-icon"></i> ${this.escapeHtml(custom.name)} <span class="custom-source-tag">(Custom)</span>`;
+      infoSpan.innerHTML = DOMPurify.sanitize(`<i class="fa-solid fa-star custom-star-icon"></i> ${this.escapeHtml(custom.name)} <span class="custom-source-tag">(Custom)</span>`);
 
       li.addEventListener('click', (e) => {
         if (e.target.closest('.quick-add-btn') || e.target.closest('.custom-delete-btn')) return;
@@ -966,7 +967,7 @@ export class MonsterTracker {
       card.className = 'monster-card';
       if (this.editingId === monster.id) {
         // Edit mode: Show all inputs with labels (escape values for input attributes)
-        card.innerHTML = `
+        card.innerHTML = DOMPurify.sanitize(`
           <label for="edit-name-${monster.id}">Name:</label><br>
           <input type="text" id="edit-name-${monster.id}" value="${this.escapeHtml(monster.name)}"><br>
           <label for="edit-source-${monster.id}">Source:</label><br>
@@ -1023,7 +1024,7 @@ export class MonsterTracker {
           <br>
           <button class="save-btn" data-id="${monster.id}">Save</button>
           <button class="cancel-btn" data-id="${monster.id}">Cancel</button>
-        `;
+        `);
       } else {
         // Display mode: Specified format (escape all monster data)
         const modDex = this.getModifier(monster.abilities.dex);  // For Initiative
@@ -1046,7 +1047,7 @@ export class MonsterTracker {
         // Build attack buttons HTML
         const attackButtonsHtml = this.buildAttackButtonsHtml(monster);
 
-        card.innerHTML = `
+        card.innerHTML = DOMPurify.sanitize(`
           <p><strong>Name:</strong> ${this.escapeHtml(monster.name)}</p>
           <p><strong>Source:</strong> ${this.escapeHtml(monster.source || 'Unknown')}</p>
           <p><strong>Type:</strong> ${this.escapeHtml(monster.type)}</p>
@@ -1213,7 +1214,7 @@ export class MonsterTracker {
               <i class="fa-solid fa-trash"></i> Delete
             </button>
           </div>
-        `;
+        `);
       }
       list.appendChild(card);
 
@@ -1916,10 +1917,12 @@ export class MonsterTracker {
   // Sanitize text to prevent XSS attacks
   escapeHtml(text) {
     if (text === null || text === undefined) return '';
-    const str = String(text);
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   // Sanitize text and convert newlines to <br> safely
