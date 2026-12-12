@@ -23,29 +23,68 @@ body {
 }
 
 #roll-display {
+  --roll-x: 50%;
+  --roll-y: 50%;
+  --roll-tx: -50%;
+  --roll-ty: -50%;
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) scale(0);
+  top: var(--roll-y);
+  left: var(--roll-x);
+  transform: translate(var(--roll-tx), var(--roll-ty)) scale(0);
   transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
   z-index: 200;
 }
 
 #roll-display.show {
-  transform: translate(-50%, -50%) scale(1);
+  transform: translate(var(--roll-tx), var(--roll-ty)) scale(1);
 }
 
 #roll-display.hide {
-  transform: translate(-50%, -50%) scale(0);
+  transform: translate(var(--roll-tx), var(--roll-ty)) scale(0);
 }
 
 #roll-display.hidden {
   display: none;
 }
 
+#roll-display.roll-pos-center {
+  --roll-x: 50%;
+  --roll-y: 50%;
+  --roll-tx: -50%;
+  --roll-ty: -50%;
+}
+
+#roll-display.roll-pos-top-left {
+  --roll-x: 2%;
+  --roll-y: 2%;
+  --roll-tx: 0%;
+  --roll-ty: 0%;
+}
+
+#roll-display.roll-pos-top-right {
+  --roll-x: 98%;
+  --roll-y: 2%;
+  --roll-tx: -100%;
+  --roll-ty: 0%;
+}
+
+#roll-display.roll-pos-bottom-left {
+  --roll-x: 2%;
+  --roll-y: 98%;
+  --roll-tx: 0%;
+  --roll-ty: -100%;
+}
+
+#roll-display.roll-pos-bottom-right {
+  --roll-x: 98%;
+  --roll-y: 98%;
+  --roll-tx: -100%;
+  --roll-ty: -100%;
+}
+
 .roll-container {
   background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
-  padding: 40px 60px;
+  padding: 36px 64px 48px;
   border-radius: 20px;
   box-shadow: 
     0 20px 60px rgba(0, 0, 0, 0.8),
@@ -89,22 +128,90 @@ body {
   font-size: 2rem;
   color: var(--color-primary);
   text-transform: uppercase;
-  margin-bottom: 20px;
-  text-shadow: 
+  margin: 0 0 40px;
+  line-height: 1.2;
+  text-shadow:
     2px 2px 4px rgba(0, 0, 0, 0.8),
     0 0 20px var(--color-primary-glow);
   letter-spacing: 2px;
+}
+
+#die-animation-container {
+  width: 200px;
+  height: 200px;
+  margin: 0 auto 28px;
+  perspective: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#die-animation-container:empty {
+  display: none;
 }
 
 #large-result {
   font-size: 6rem;
   color: #fff;
   font-weight: bold;
-  text-shadow: 
+  text-shadow:
     4px 4px 8px rgba(0, 0, 0, 0.9),
     0 0 30px var(--color-primary-glow);
-  margin: 20px 0;
+  margin: 8px 0 20px;
   animation: pulse 0.5s ease-in-out;
+}
+
+#large-result.hidden-result,
+#roll-details.hidden-result {
+  opacity: 0;
+  visibility: hidden;
+  min-height: 0;
+  margin: 0;
+  font-size: 0;
+}
+
+#large-result.result-reveal,
+#roll-details.result-reveal {
+  animation: resultReveal 0.3s ease-out forwards;
+}
+
+#roll-outcome {
+  font-family: 'Cinzel', serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin: 4px 0 8px;
+  text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+#roll-outcome.hidden {
+  display: none;
+}
+
+#roll-outcome.nat-20 {
+  color: var(--color-success);
+  text-shadow:
+    2px 2px 6px rgba(0, 0, 0, 0.9),
+    0 0 24px var(--color-success-glow),
+    0 0 40px var(--color-success-glow);
+  animation: nat20Pulse 0.55s ease-in-out;
+}
+
+#roll-outcome.nat-1 {
+  color: var(--color-failure);
+  text-shadow:
+    2px 2px 6px rgba(0, 0, 0, 0.9),
+    0 0 24px var(--color-failure-glow);
+  animation: nat1Shake 0.55s ease-in-out;
+}
+
+#roll-outcome.result-reveal {
+  animation: resultReveal 0.3s ease-out forwards, nat20Pulse 0.55s ease-in-out;
+}
+
+#roll-outcome.nat-1.result-reveal {
+  animation: resultReveal 0.3s ease-out forwards, nat1Shake 0.55s ease-in-out;
 }
 
 /* Nat 20 - Golden Glory */
@@ -167,6 +274,111 @@ body {
   80% {
     transform: translateX(10px);
   }
+}
+
+@keyframes resultReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Still-image fallback: spin the whole PNG/SVG */
+@keyframes dieStillTumble {
+  0% {
+    transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(0.85);
+  }
+  40% {
+    transform: rotateX(420deg) rotateY(280deg) rotateZ(120deg) scale(1.05);
+  }
+  75% {
+    transform: rotateX(680deg) rotateY(520deg) rotateZ(200deg) scale(1);
+  }
+  100% {
+    transform: rotateX(720deg) rotateY(540deg) rotateZ(180deg) scale(1);
+  }
+}
+
+@keyframes dieStillSettle {
+  0% {
+    transform: rotateX(720deg) rotateY(540deg) rotateZ(180deg) scale(1);
+  }
+  50% {
+    transform: rotateX(725deg) rotateY(545deg) rotateZ(182deg) scale(1.06);
+  }
+  100% {
+    transform: rotateX(720deg) rotateY(540deg) rotateZ(180deg) scale(1);
+  }
+}
+
+/* Sheet playback: light bounce only — frames are advanced in JS */
+@keyframes dieSheetPulse {
+  0% {
+    transform: scale(0.88) translateY(8px);
+    opacity: 0.85;
+  }
+  35% {
+    transform: scale(1.06) translateY(-4px);
+    opacity: 1;
+  }
+  70% {
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes dieSheetSettle {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ===== SPRITE DICE ===== */
+.die-sprite {
+  width: 200px;
+  height: 200px;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65));
+}
+
+.die-sprite.sheet {
+  display: block;
+  overflow: hidden;
+  background-color: transparent;
+}
+
+.die-sprite.sheet.frames {
+  overflow: visible;
+}
+
+.die-sprite.still.tumbling {
+  animation: dieStillTumble 2s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+.die-sprite.still.settling {
+  animation: dieStillSettle 0.3s ease-out forwards;
+}
+
+.die-sprite.sheet.tumbling {
+  animation: dieSheetPulse 2s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+.die-sprite.sheet.settling {
+  animation: dieSheetSettle 0.3s ease-out forwards;
 }
 
 #roll-details {

@@ -1,4 +1,5 @@
 import { io } from 'socket.io-client';
+import DOMPurify from 'dompurify';
 
 // Dynamic base URL - works in both dev and production
 const BASE_URL = window.location.origin;
@@ -24,10 +25,12 @@ let currentUser = null; // Logged in user from auth
 // Sanitize text to prevent XSS attacks
 function escapeHtml(text) {
   if (text === null || text === undefined) return '';
-  const str = String(text);
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 // Validate and sanitize avatar URLs (only allow https from trusted domains)
@@ -135,7 +138,7 @@ function showUserProfileLink() {
     const safeAvatarUrl = sanitizeAvatarUrl(currentUser.avatarUrl);
     const safeDisplayName = escapeHtml(currentUser.displayName);
     
-    userDropdown.innerHTML = `
+    userDropdown.innerHTML = DOMPurify.sanitize(`
       <button class="user-dropdown-btn" id="user-dropdown-toggle">
         ${safeAvatarUrl ? `<img src="${safeAvatarUrl}" alt="Avatar" class="user-avatar-small">` : '<i class="fa-solid fa-user"></i>'}
         <span>${safeDisplayName}</span>
@@ -149,7 +152,7 @@ function showUserProfileLink() {
           <i class="fa-solid fa-sign-out-alt"></i> Logout
         </button>
       </div>
-    `;
+    `);
     
     // Add styles for dropdown
     if (!document.getElementById('user-dropdown-styles')) {
@@ -291,7 +294,7 @@ async function showUserProfileModal() {
     const safeDisplayName = escapeHtml(data.user.displayName);
     
     const profileContent = document.getElementById('profile-content');
-    profileContent.innerHTML = `
+    profileContent.innerHTML = DOMPurify.sanitize(`
       <div style="margin-bottom: 15px;">
         ${safeAvatarUrl ? `<img src="${safeAvatarUrl}" alt="Avatar" style="width: 60px; height: 60px; border-radius: 50%; margin-right: 10px; vertical-align: middle;">` : ''}
         <strong style="font-size: 1.2rem;">${safeDisplayName}</strong>
@@ -328,13 +331,14 @@ async function showUserProfileModal() {
         }
       </div>
       
-      <button onclick="logoutUser()" style="margin-top: 20px; background: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
+      <button type="button" id="profile-logout-btn" style="margin-top: 20px; background: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
         <i class="fa-solid fa-sign-out-alt"></i> Logout
       </button>
       <a href="/account/" style="display: block; margin-top: 10px; color: #9d4edd; text-decoration: none;">
         <i class="fa-solid fa-gear"></i> Account Settings
       </a>
-    `;
+    `);
+    document.getElementById('profile-logout-btn')?.addEventListener('click', () => logoutUser());
   } catch (error) {
     console.error('Error fetching profile:', error);
     document.getElementById('profile-content').innerHTML = '<p style="color: #dc3545;">Error loading profile</p>';

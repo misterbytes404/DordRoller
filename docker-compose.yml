@@ -30,6 +30,7 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3000
+      - DATABASE_SSL=disable
       - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-dordroller}@db:5432/${POSTGRES_DB:-dordroller}
       - AUTH_ENABLED=${AUTH_ENABLED:-false}
       - JWT_SECRET=${JWT_SECRET}

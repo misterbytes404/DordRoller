@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="128" viewBox="0 0 1280 128">
+    <g transform="translate(0,0)">
+      <defs>
+        <linearGradient id="gd100" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="hsl(200,55%,22%)"/>
+          <stop offset="100%" stop-color="hsl(200,50%,12%)"/>
+        </linearGradient>
+      </defs>
+      <rect width="128" height="128" fill="transparent"/>
+      <g transform="translate(64,64) rotate(0)">
+        <rect x="-42" y="-42" width="84" height="84" rx="12" fill="url(#gd100)" stroke="hsl(220,85%,55%)" stroke-width="4"/>
+        <text x="0" y="10" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="36" fill="hsl(220,85%,55%)" transform="rotate(0)">1</text>
+      </g>
+      <text x="8" y="18" font-family="Arial, sans-serif" font-size="11" fill="hsl(220,85%,55%)" opacity="0.7">D10</text>
+    </g>
+    <g transform="translate(128,0)">
+      <defs>
+        <linearGradient id="gd101" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="hsl(206,55%,22%)"/>
+          <stop offset="100%" stop-color="hsl(206,50%,12%)"/>
+        </linearGradient>
+      </defs>
+      <rect width="128" height="128" fill="transparent"/>
+      <g transform="translate(64,64) rotate(36)">
+        <rect x="-42" y="-42" width="84" height="84" rx="12" fill="url(#gd101)" stroke="hsl(220,85%,55%)" stroke-width="4"/>
+        <text x="0" y="10" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="36" fill="hsl(220,85%,55%)" transform="rotate(-36)">2</text>
+      </g>
+      <text x="8" y="18" font-family="Arial, sans-serif" font-size="11" fill="hsl(220,85%,55%)" opacity="0.7">D10</text>
+    </g>
+    <g transform="translate(256,0)">
+      <defs>
+        <linearGradient id="gd102" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="hsl(212,55%,22%)"/>
+          <stop offset="100%" stop-color="hsl(212,50%,12%)"/>
+        </linearGradient>
+      </defs>
+      <rect width="128" height="128" fill="transparent"/>
+      <g transform="translate(64,64) rotate(72)">
+        <rect x="-42" y="-42" width="84" height="84" rx="12" fill="url(#gd102)" stroke="hsl(220,85%,55%)" stroke-width="4"/>
+        <text x="0" y="10" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="36" fill="hsl(220,85%,55%)" transform="rotate(-72)">3</text>
+      </g>
+      <text x="8" y="18" font-family="Arial, sans-serif" font-size="11" fill="hsl(220,85%,55%)" opacity="0.7">D10</text>
+    </g>
+    <g transform="translate(384,0)">
+      <defs>
+        <linearGradient id="gd103" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="hsl(218,55%,22%)"/>
+          <stop offset="100%" stop-color="hsl(218,50%,12%)"/>
+        </linearGradient>
+      </defs>
+      <rect width="128" height="128" fill="transparent"/>
+      <g transform="translate(64,64) rotate(108)">
+        <rect x="-42" y="-42" width="84" height="84" rx="12" fill="url(#gd103)" stroke="hsl(220,85%,55%)" stroke-width="4"/>
+        <text x="0" y="10" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="36" fill="hsl(220,85%,55%)" transform="rotate(-108)">4</text>
+      </g>
+      <text x="8" y="18" font-family="Arial, sans-serif" font-size="11" fill="hsl(220,85%,55%)" opacity="0.7">D10</text>
+    </g>
+    <g transform="translate(512,0)">
+      <defs>
+        <linearGradient id="gd104" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="hsl(224,55%,22%)"/>
+          <stop offset="100%" stop-color="hsl(224,50%,12%)"/>
+        </linearGradient>
+      </defs>
+      <rect width="128" height="128" fill="transparent"/>
+      <g transform="translate(64,64) rotate(144)">
+        <rect x="-42" y="-42" width="84" height="84" rx="12" fill="url(#gd104)" stroke="hsl(220,85%,55%)" stroke-width="4"/>
+        <text x="0" y="10" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="36" fill="hsl(220,85%,55%)" transform="rotate(-144)">5</text>
+      </g>
+      <text x="8" y="18" font-family="Arial, sans-serif" font-size="11" fill="hsl(220,85%,55%)" opacity="0.7">D10</text>
+    </g>
+    <g transform="translate(640,0)">
+      <defs>
+        <linearGradient id="gd105" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="hsl(230,55%,22%)"/>
+          <stop offset="100%" stop-color="hsl(230,50%,12%)"/>
+        </linearGradient>
+      </defs>
+      <rect width="128" height="128" fill="transparent"/>
+      <g transform="translate(64,64) rotate(180)">
+        <rect x="-42" y="-42" width="84" height="84" rx="12" fill="url(#gd105)" stroke="hsl(220,85%,55%)" stroke-width="4"/>
+        <text x="0" y="10" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="36" fill="hsl(220,85%,55%)" transform="rotate(-180)">6</text>
+      </g>
+      <text x="8" y="18" font-family="Arial, sans-serif" font-size="11" fill="hsl(220,85%,55%)" opacity="0.7">D10</text>
+    </g>
+    <g transform="translate(768,0)">
+      <defs>
+        <linearGradient id="gd106" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="hsl(236,55%,22%)"/>
+          <stop offset="100%" stop-color="hsl(236,50%,12%)"/>
+        </linearGradient>
+      </defs>
+      <rect width="128" height="128" fill="transparent"/>
+      <g transform="translate(64,64) rotate(216)">
+        <rect x="-42" y="-42" width="84" height="84" rx="12" fill="url(#gd106)" stroke="hsl(220,85%,55%)" stroke-width="4"/>
+        <text x="0" y="10" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="36" fill="hsl(220,85%,55%)" transform="rotate(-216)">7</text>
+      </g>
+      <text x="8" y="18" font-family="Arial, sans-serif" font-size="11" fill="hsl(220,85%,55%)" opacity="0.7">D10</text>
+    </g>
+    <g transform="translate(896,0)">
+      <defs>
+        <linearGradient id="gd107" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="hsl(242,55%,22%)"/>
+          <stop offset="100%" stop-color="hsl(242,50%,12%)"/>
+        </linearGradient>
+      </defs>
+      <rect width="128" height="128" fill="transparent"/>
+      <g transform="translate(64,64) rotate(252)">
+        <rect x="-42" y="-42" width="84" height="84" rx="12" fill="url(#gd107)" stroke="hsl(220,85%,55%)" stroke-width="4"/>
+        <text x="0" y="10" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="36" fill="hsl(220,85%,55%)" transform="rotate(-252)">8</text>
+      </g>
+      <text x="8" y="18" font-family="Arial, sans-serif" font-size="11" fill="hsl(220,85%,55%)" opacity="0.7">D10</text>
+    </g>
+    <g transform="translate(1024,0)">
+      <defs>
+        <linearGradient id="gd108" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="hsl(248,55%,22%)"/>
+          <stop offset="100%" stop-color="hsl(248,50%,12%)"/>
+        </linearGradient>
+      </defs>
+      <rect width="128" height="128" fill="transparent"/>
+      <g transform="translate(64,64) rotate(288)">
+        <rect x="-42" y="-42" width="84" height="84" rx="12" fill="url(#gd108)" stroke="hsl(220,85%,55%)" stroke-width="4"/>
+        <text x="0" y="10" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="36" fill="hsl(220,85%,55%)" transform="rotate(-288)">9</text>
+      </g>
+      <text x="8" y="18" font-family="Arial, sans-serif" font-size="11" fill="hsl(220,85%,55%)" opacity="0.7">D10</text>
+    </g>
+    <g transform="translate(1152,0)">
+      <defs>
+        <linearGradient id="gd109" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="hsl(254,55%,22%)"/>
+          <stop offset="100%" stop-color="hsl(254,50%,12%)"/>
+        </linearGradient>
+      </defs>
+      <rect width="128" height="128" fill="transparent"/>
+      <g transform="translate(64,64) rotate(324)">
+        <rect x="-42" y="-42" width="84" height="84" rx="12" fill="url(#gd109)" stroke="hsl(220,85%,55%)" stroke-width="4"/>
+        <text x="0" y="10" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="32" fill="hsl(220,85%,55%)" transform="rotate(-324)">10</text>
+      </g>
+      <text x="8" y="18" font-family="Arial, sans-serif" font-size="11" fill="hsl(220,85%,55%)" opacity="0.7">D10</text>
+    </g>
+</svg>

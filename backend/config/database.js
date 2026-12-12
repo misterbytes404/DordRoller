@@ -12,11 +12,29 @@ dotenv.config({ path: path.join(__dirname, '..', '.env') });
 
 const { Pool } = pg;
 
+// Production verifies the database certificate. Local Postgres and the
+// Docker Compose database have no TLS, so set DATABASE_SSL=disable there.
+// Hosts whose CA is not in Node's trust store (some Railway setups) can set
+// DATABASE_SSL_REJECT_UNAUTHORIZED=false, or provide DATABASE_CA_CERT.
+function databaseSsl() {
+  if (process.env.DATABASE_SSL === 'disable' || process.env.NODE_ENV !== 'production') {
+    return false;
+  }
+
+  const ssl = {
+    rejectUnauthorized: process.env.DATABASE_SSL_REJECT_UNAUTHORIZED !== 'false'
+  };
+  if (process.env.DATABASE_CA_CERT) {
+    ssl.ca = process.env.DATABASE_CA_CERT.replace(/\\n/g, '\n');
+  }
+  return ssl;
+}
+
 // Create connection pool - support both DATABASE_URL and individual vars
 const poolConfig = process.env.DATABASE_URL 
   ? {
       connectionString: process.env.DATABASE_URL,
-      ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
+      ssl: databaseSsl()
     }
   : {
       host: process.env.DB_HOST || 'localhost',
@@ -24,7 +42,7 @@ const poolConfig = process.env.DATABASE_URL
       database: process.env.DB_NAME || 'dordroller',
       user: process.env.DB_USER || 'postgres',
       password: process.env.DB_PASSWORD,
-      ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
+      ssl: databaseSsl()
     };
 
 const pool = new Pool(poolConfig);
@@ -251,6 +269,40 @@ export async function initializeDatabase() {
       );
 
       CREATE INDEX IF NOT EXISTS idx_custom_monsters_user_id ON custom_monsters(user_id);
+    `);
+
+    // User sound uploads for OBS roll effects (BYTEA, account-scoped)
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS user_sounds (
+        id VARCHAR(16) PRIMARY KEY,
+        user_id VARCHAR(16) REFERENCES users(id) ON DELETE CASCADE,
+        slot VARCHAR(10) NOT NULL CHECK (slot IN ('roll', 'reveal', 'nat20', 'nat1')),
+        data BYTEA NOT NULL,
+        mime_type VARCHAR(50) NOT NULL,
+        original_filename VARCHAR(255) NOT NULL,
+        size_bytes INTEGER NOT NULL,
+        created_at TIMESTAMP DEFAULT NOW(),
+        UNIQUE(user_id, slot)
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_user_sounds_user_id ON user_sounds(user_id);
+    `);
+
+    // User dice art uploads for OBS sprite packs (BYTEA, account-scoped)
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS user_dice_art (
+        id VARCHAR(16) PRIMARY KEY,
+        user_id VARCHAR(16) REFERENCES users(id) ON DELETE CASCADE,
+        die_type VARCHAR(10) NOT NULL CHECK (die_type IN ('d4', 'd6', 'd8', 'd10', 'd12', 'd20')),
+        data BYTEA NOT NULL,
+        mime_type VARCHAR(50) NOT NULL,
+        original_filename VARCHAR(255) NOT NULL,
+        size_bytes INTEGER NOT NULL,
+        created_at TIMESTAMP DEFAULT NOW(),
+        UNIQUE(user_id, die_type)
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_user_dice_art_user_id ON user_dice_art(user_id);
     `);
 
     console.log('✅ Database schema initialized (Twitch SSO, room membership, sessions)');

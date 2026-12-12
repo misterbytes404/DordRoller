@@ -1,4 +1,5 @@
 import { io } from 'socket.io-client';
+import DOMPurify from 'dompurify';
 import { DiceRoller } from './modules/diceRoller.js';
 import { MonsterTracker } from './modules/monsterTracker.js';
 import { PlayerTracker } from './modules/playerTracker.js';
@@ -8,8 +9,44 @@ import { OverlaySettings } from './modules/overlaySettings.js';
 // Dynamic base URL - works in both dev and production
 const BASE_URL = window.location.origin;
 
-// Initialize socket connection
-const socket = io(BASE_URL);
+// Prevent Vite HMR / double-load from stacking Socket.io clients (connect storms).
+const SOCKET_GLOBAL = '__dordrollerGmSocket';
+if (globalThis[SOCKET_GLOBAL]) {
+  try {
+    globalThis[SOCKET_GLOBAL].removeAllListeners();
+    globalThis[SOCKET_GLOBAL].disconnect();
+  } catch { /* ignore */ }
+  delete globalThis[SOCKET_GLOBAL];
+}
+
+// Same-origin via Vite proxy. In DEV: polling ONLY — never upgrade to websocket.
+// (Vite's WS proxy on Windows resets the connection and causes reconnect storms.)
+const socket = io({
+  path: '/socket.io',
+  transports: ['polling'],
+  upgrade: false,
+  rememberUpgrade: false,
+  forceNew: false,
+  reconnection: true,
+  reconnectionDelay: 1000,
+  reconnectionDelayMax: 5000,
+  timeout: 20000
+});
+globalThis[SOCKET_GLOBAL] = socket;
+
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    try {
+      socket.removeAllListeners();
+      socket.disconnect();
+    } catch { /* ignore */ }
+    delete globalThis[SOCKET_GLOBAL];
+  });
+}
+
+socket.on('connect_error', (err) => {
+  console.error('[GM socket] connect_error:', err?.message || err);
+});
 
 // Auth URLs
 const AUTH_URL = `${BASE_URL}/auth`;
@@ -65,7 +102,7 @@ function showUserDropdown() {
   const userDropdown = document.createElement('div');
   userDropdown.id = 'user-dropdown';
   userDropdown.className = 'user-dropdown';
-  userDropdown.innerHTML = `
+  userDropdown.innerHTML = DOMPurify.sanitize(`
     <button class="user-dropdown-btn" id="user-dropdown-toggle">
       ${currentUser.avatarUrl ? `<img src="${currentUser.avatarUrl}" alt="Avatar" class="user-avatar-small">` : '<i class="fa-solid fa-user"></i>'}
       <span>${currentUser.displayName}</span>
@@ -79,7 +116,7 @@ function showUserDropdown() {
         <i class="fa-solid fa-sign-out-alt"></i> Logout
       </button>
     </div>
-  `;
+  `);
   
   // Add styles
   if (!document.getElementById('user-dropdown-styles')) {

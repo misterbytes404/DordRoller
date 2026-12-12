@@ -17,7 +17,8 @@ router.put('/users/me/overlay-defaults', authenticateToken, async (req, res) => 
       'opacity', 'fontFamily', 'fontSize', 'primaryColor', 'lowHpColor',
       'ghostBarColor', 'headerColor', 'headerFont', 'headerFontSize',
       'monsterNameColor', 'playerNameColor', 'playerTagFont', 'playerTagFontSize',
-      'playerTagColor', 'rollSoundEnabled', 'rollSoundVolume'
+      'playerTagColor', 'rollSoundEnabled', 'rollSoundVolume',
+      'rollAnimationEnabled', 'rollAnimationPosition', 'diceTheme'
     ];
     const settings = {};
     for (const key of allowedKeys) {
@@ -296,7 +297,9 @@ router.put('/rooms/:id/overlay-settings', optionalAuth, async (req, res) => {
       'opacity', 'fontFamily', 'fontSize', 'primaryColor', 'lowHpColor',
       'ghostBarColor', 'headerColor', 'headerFont', 'headerFontSize',
       'monsterNameColor', 'playerNameColor', 'playerTagFont', 'playerTagFontSize',
-      'playerTagColor', 'rollSoundEnabled', 'rollSoundVolume', 'hiddenEntities'
+      'playerTagColor', 'rollSoundEnabled', 'rollSoundVolume',
+      'rollAnimationEnabled', 'rollAnimationPosition', 'diceTheme',
+      'hiddenEntities', 'soundsVersion', 'diceArtVersion'
     ];
     const settings = {};
     for (const key of allowedKeys) {
