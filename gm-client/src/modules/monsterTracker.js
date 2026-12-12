@@ -215,7 +215,26 @@ export class MonsterTracker {
     this.socket = socket;  // Socket.io connection for roll broadcasting
     this.getRoomCode = getRoomCode;  // Function to get current room code
     this.expandedPanels = new Set();  // Track which monster roll panels are expanded
+    this.overlaySettings = null;
+    document.addEventListener('monster-bar-visibility', () => this.refreshBarToggleButtons());
     this.init();
+  }
+
+  bindOverlaySettings(overlaySettings) {
+    this.overlaySettings = overlaySettings;
+    this.refreshBarToggleButtons();
+  }
+
+  refreshBarToggleButtons() {
+    document.querySelectorAll('.bar-toggle-btn').forEach(btn => {
+      const hidden = !!this.overlaySettings?.isMonsterBarHidden(btn.dataset.id);
+      btn.classList.toggle('hidden', hidden);
+      btn.classList.toggle('visible', !hidden);
+      btn.title = hidden
+        ? 'Show this health bar on the overlay'
+        : 'Hide this health bar on the overlay';
+      btn.innerHTML = `<i class="fa-solid ${hidden ? 'fa-eye-slash' : 'fa-eye'}"></i> ${hidden ? 'Bar Off' : 'Bar On'}`;
+    });
   }
 
   // Set the room ID (called when GM joins room)
@@ -1201,6 +1220,9 @@ export class MonsterTracker {
           <p><strong>Actions:</strong><br>${this.escapeHtmlWithBreaks(monster.actions)}</p>
           <p><strong>Reactions:</strong><br>${this.escapeHtmlWithBreaks(monster.reactions)}</p>
           <div class="monster-card-actions">
+            <button class="bar-toggle-btn ${this.overlaySettings?.isMonsterBarHidden(monster.id) ? 'hidden' : 'visible'}" data-id="${monster.id}" title="${this.overlaySettings?.isMonsterBarHidden(monster.id) ? 'Show this health bar on the overlay' : 'Hide this health bar on the overlay'}">
+              <i class="fa-solid ${this.overlaySettings?.isMonsterBarHidden(monster.id) ? 'fa-eye-slash' : 'fa-eye'}"></i> ${this.overlaySettings?.isMonsterBarHidden(monster.id) ? 'Bar Off' : 'Bar On'}
+            </button>
             <button class="save-custom-btn" data-id="${monster.id}" title="Save to custom monster library">
               <i class="fa-solid fa-bookmark"></i> Save
             </button>
@@ -1302,6 +1324,14 @@ export class MonsterTracker {
       });
     });
     
+    document.querySelectorAll('.bar-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const id = e.target.closest('.bar-toggle-btn').dataset.id;
+        if (this.overlaySettings) this.overlaySettings.toggleMonsterBar(id);
+      });
+    });
+
     // Duplicate button event listeners
     document.querySelectorAll('.duplicate-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {

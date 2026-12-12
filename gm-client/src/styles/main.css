@@ -556,6 +556,7 @@ button:hover {
 /* Monster Card Action Buttons */
 .monster-card-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
   padding-top: 12px;
@@ -617,6 +618,18 @@ button:hover {
 .monster-card-actions .delete-btn {
   background: var(--color-danger);
   color: white;
+}
+
+.monster-card-actions .bar-toggle-btn.hidden {
+  background: var(--bg-input);
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+}
+
+.monster-card-actions .bar-toggle-btn.visible {
+  background: transparent;
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary);
 }
 
 .monster-card-actions .delete-btn:hover {
@@ -1758,7 +1771,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .toolbar-btn:hover,
-.toolbar-btn.active {
+.toolbar-btn.active,
+.toolbar-btn.toolbar-btn-on {
   background: var(--color-primary);
   color: var(--bg-dark);
   border-color: var(--color-primary);

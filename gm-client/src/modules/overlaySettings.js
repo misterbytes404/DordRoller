@@ -99,6 +99,7 @@ export class OverlaySettings {
     }
     this.updateControls();
     this.emitSettings();
+    document.dispatchEvent(new CustomEvent('monster-bar-visibility'));
   }
 
   async saveToDatabase() {
@@ -128,6 +129,7 @@ export class OverlaySettings {
   }
 
   onSettingChanged() {
+    this.updateHealthBarsButton();
     this.emitSettings();
     clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.saveToDatabase(), 500);
@@ -172,6 +174,53 @@ export class OverlaySettings {
         btn.classList.remove('active');
       }
     });
+
+    const healthBtn = document.getElementById('health-bars-btn');
+    if (healthBtn) {
+      healthBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.toggleHealthBars();
+      });
+    }
+    this.updateHealthBarsButton();
+  }
+
+  toggleHealthBars() {
+    this.settings.enabled = !this.settings.enabled;
+    this.updateControls();
+    this.onSettingChanged();
+    if (this.settings.enabled) this.syncOverlay();
+  }
+
+  isMonsterBarHidden(id) {
+    return (this.settings.hiddenEntities || []).map(String).includes(String(id));
+  }
+
+  toggleMonsterBar(id) {
+    const key = String(id);
+    if (!Array.isArray(this.settings.hiddenEntities)) this.settings.hiddenEntities = [];
+    const hiddenIds = this.settings.hiddenEntities.map(String);
+    const idx = hiddenIds.indexOf(key);
+    if (idx >= 0) {
+      this.settings.hiddenEntities.splice(idx, 1);
+    } else {
+      this.settings.hiddenEntities.push(key);
+    }
+    this.renderEntityList();
+    this.onSettingChanged();
+    document.dispatchEvent(new CustomEvent('monster-bar-visibility'));
+    return this.isMonsterBarHidden(key);
+  }
+
+  updateHealthBarsButton() {
+    const healthBtn = document.getElementById('health-bars-btn');
+    if (!healthBtn) return;
+    const on = !!this.settings.enabled;
+    healthBtn.classList.toggle('toolbar-btn-on', on);
+    healthBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    healthBtn.title = on
+      ? 'Health bars are showing on the overlay'
+      : 'Health bars are hidden on the overlay';
   }
 
   buildPanel() {
@@ -859,6 +908,7 @@ export class OverlaySettings {
     el.addEventListener('change', () => {
       this.settings[key] = el.checked;
       this.onSettingChanged();
+      if (key === 'enabled' && el.checked) this.syncOverlay();
     });
   }
 
@@ -932,15 +982,7 @@ export class OverlaySettings {
 
     container.querySelectorAll('.entity-visibility-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const entityId = btn.dataset.entityId;
-        const idx = this.settings.hiddenEntities.indexOf(entityId);
-        if (idx >= 0) {
-          this.settings.hiddenEntities.splice(idx, 1);
-        } else {
-          this.settings.hiddenEntities.push(entityId);
-        }
-        this.renderEntityList();
-        this.onSettingChanged();
+        this.toggleMonsterBar(btn.dataset.entityId);
       });
     });
   }
@@ -975,6 +1017,7 @@ export class OverlaySettings {
     const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
 
     setChecked('overlay-enabled', s.enabled);
+    this.updateHealthBarsButton();
     setChecked('overlay-show-names', s.showNames);
     setChecked('overlay-show-hp', s.showHpNumbers);
     setVal('overlay-opacity', s.opacity);
