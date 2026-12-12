@@ -2137,3 +2137,58 @@ input[type="range"]::-moz-range-thumb {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.sound-upload-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sound-upload-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
+.sound-upload-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sound-upload-label {
+  font-size: 0.8rem;
+  color: var(--text-primary);
+}
+
+.sound-upload-status {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+
+.sound-upload-status.has-file {
+  color: var(--accent-color);
+}
+
+.sound-upload-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.sound-upload-actions .overlay-action-btn {
+  flex: 0 0 auto;
+  padding: 6px 8px;
+  min-width: 32px;
+}

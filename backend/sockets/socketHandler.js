@@ -102,11 +102,20 @@ export const setupSocketHandlers = (io) => {
     console.log(`Client connected: ${socket.id}`);
 
     // Room management - basic join (for OBS client)
-    socket.on('join_room', (roomCode) => {
+    socket.on('join_room', async (roomCode) => {
       socket.join(roomCode);
       socket.roomCode = roomCode;
       console.log(`Socket ${socket.id} joined room: ${roomCode}`);
-      socket.emit('room_joined', { roomCode });
+
+      let ownerId = null;
+      try {
+        const dbRoom = await Room.findByCode(roomCode);
+        ownerId = dbRoom?.owner_id || null;
+      } catch (error) {
+        console.error('Failed to look up room owner for OBS join:', error);
+      }
+
+      socket.emit('room_joined', { roomCode, ownerId });
     });
 
     // GM joins room
@@ -367,18 +376,27 @@ export const setupSocketHandlers = (io) => {
       // Send current overlay settings if they exist
       const room = rooms[roomCode];
       if (room?.overlaySettings) {
-        socket.emit('overlay_settings_update', room.overlaySettings);
+        const stored = room.overlaySettings;
+        const flat = stored?.settings && typeof stored.settings === 'object'
+          ? stored.settings
+          : stored;
+        socket.emit('overlay_settings_update', flat);
       }
     });
 
     // GM updates overlay settings (colors, toggles)
-    socket.on('overlay_settings_update', (settings) => {
+    socket.on('overlay_settings_update', (payload) => {
       const roomCode = socket.roomCode;
       if (!roomCode || !socket.isGM || !rooms[roomCode]) return;
 
+      // GM may send { roomCode, settings } or a flat settings object
+      const settings = payload?.settings && typeof payload.settings === 'object'
+        ? payload.settings
+        : payload;
+
       rooms[roomCode].overlaySettings = settings;
 
-      // Broadcast to room
+      // Broadcast flat settings so OBS always gets diceTheme etc. at the top level
       io.to(roomCode).emit('overlay_settings_update', settings);
     });
 

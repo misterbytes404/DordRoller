@@ -107,3 +107,9 @@ Desktop.ini
 # *.sqlite3
 # Snyk Security Extension - AI Rules (auto-generated)
 .github/instructions/snyk_rules.instructions.md
+
+# Third-party die art (import locally; do not redistribute packs)
+obs-client/dice/tempest/*.png
+obs-client/dice/tempest/*.webp
+obs-client/dice/tempest/*.jpg
+obs-client/dice/tempest/*.jpeg

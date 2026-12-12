@@ -9,6 +9,118 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **OBS Sprite Dice Engine** — Replaces CSS 3D polyhedra with image-driven die sprites
+  - **Sprite sheets** (preferred): `{type}.sheet.png` + `{type}.sheet.json` — OBS steps through frames (~2s)
+  - Built-in `default` theme placeholder strips (one frame per face) for d4–d20; tumble then settles on the rolled face
+  - Fallback: single still image per die + CSS spin if no sheet manifest is present
+  - Optional account-scoped custom still uploads (d4–d20) from GM Overlay Settings
+  - Theme sheets win when present; uploads override theme stills only
+
+- **Tempest Runes d20 theme** — Local import of Runebit freebie face PNGs (`obs-client/dice/tempest/`); per-face `layout: "frames"` for sharp high-res art. Import with `node obs-client/dice/import-tempest-d20.js` or `… 1024`
+
+### How to add die art
+
+1. **Sprite sheet pack (recommended)**  
+   In `obs-client/dice/default/` (or a new theme folder), add for each die:
+   - `d20.sheet.png` (horizontal strip or grid)
+   - `d20.sheet.json` with `frameWidth`, `frameHeight`, `frames`, `fps`, and `image`  
+   See [`obs-client/dice/README.md`](obs-client/dice/README.md) for the full manifest schema.  
+   Placeholder sheets are already present — replace them when you have real art.
+
+2. **Still images only**  
+   `d4.png` … `d20.png` (no `.sheet.json`) → CSS spin fallback.
+
+3. **Named theme**  
+   - Create `obs-client/dice/mybrand/` with sheet (or still) files  
+   - Add `{ value: 'mybrand', label: 'My Brand' }` to `KNOWN_DICE_THEMES` in  
+     `gm-client/src/modules/overlaySettings.js`  
+   - GM → Overlay Settings → Roll Effects → **Dice Theme**
+
+4. **Per-account still overrides**  
+   Overlay Settings → Roll Effects → upload per die type (auth required).
+
+**Art tips:** transparent PNG/WebP; numbers on frames optional — the overlay shows the roll total underneath.
+
+---
+
+
+## [1.3.0] - 2026-07-22
+
+### Added
+
+- **OBS Dice Tumble Animation** — BG3-inspired CSS 3D dice on the stream overlay
+  - Distinct stylized shapes for d4, d6, d8, d10, d12, and d20 (no face numbers)
+  - ~2s multi-axis tumble, short settle bounce, then result reveal beneath the die
+  - Non-standard rolls (damage formulas, etc.) skip the 3D die and show the result immediately
+  - Rapid re-rolls cancel the previous animation and timers cleanly
+  - Configurable overlay position: center or any of the four corners
+  - GM toggle to disable animation and keep the instant result display
+
+- **Nat 20 / Nat 1 Result Styling on OBS** — Overlay now applies the existing gold/red result treatments
+  - Detects the kept d20 face (including advantage / disadvantage)
+  - Plays the matching custom sound slot when available (`nat20` / `nat1`)
+
+### Changed
+
+- **Roll Effects settings** — Animation enable/position joined the existing sound controls in the GM Overlay panel
+
+---
+
+## [1.2.3] - 2026-06-24
+
+### Added
+
+- **Multi-Slot OBS Roll Audio** — Overlay loads account sounds for roll, reveal, nat20, and nat1
+  - Fetches audio from `/api/sounds/:userId/:slot` after resolving the room owner
+  - Plays roll on receive; reveal (or nat special) after the tumble / on instant display
+  - Falls back to bundled `sounds/DieRoll.mp3` for the roll slot when no custom file is uploaded
+  - Silent no-op for missing reveal/nat slots — no console errors
+  - Reloads when the GM bumps sound uploads (`soundsVersion` in overlay settings)
+
+### Fixed
+
+- **OBS join handshake** — Client now listens for `room_joined` (was incorrectly waiting on `joined_room`)
+  - Join payload includes `ownerId` so OBS can load the GM’s custom sounds
+  - REST fallback via `GET /api/rooms/code/:code` if the socket payload has no owner yet
+
+---
+
+## [1.2.2] - 2026-05-19
+
+### Added
+
+- **Custom Sound Uploads (GM)** — Roll Effects section in Overlay Settings
+  - Four slots: Roll, Reveal, Nat 20, Nat 1
+  - Upload (mp3/ogg/wav, max 1MB) and clear per slot
+  - Status shows current filename or “No file”
+  - Uploads are account-scoped and reusable across rooms
+  - Requires authentication (Twitch SSO)
+
+### Changed
+
+- **Overlay settings persistence** — Room and account-default `allowedKeys` now include roll animation / sound effect fields for upcoming OBS work
+
+---
+
+## [1.2.1] - 2026-04-14
+
+### Added
+
+- **User Sounds API** — Store custom roll audio in PostgreSQL (BYTEA) for Railway-safe persistence
+  - `user_sounds` table keyed by `(user_id, slot)` with slots: `roll`, `reveal`, `nat20`, `nat1`
+  - `POST /api/sounds/:slot` — upload/replace (authenticated, multer memory storage)
+  - `GET /api/sounds/me` — list current user’s uploaded slots (no binary payload)
+  - `GET /api/sounds/:userId/:slot` — public stream for the OBS browser source
+  - `DELETE /api/sounds/:slot` — remove a slot (authenticated)
+  - MIME whitelist + 1MB size limit; ownership always taken from the session user
+
+### Security
+
+- Sound stream endpoint re-validates stored MIME types and sets `X-Content-Type-Options: nosniff`
+- Slot and userId path params validated against allowlists before DB lookup
+
 ---
 
 ## [1.2.0] - 2026-03-30

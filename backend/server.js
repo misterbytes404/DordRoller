@@ -10,6 +10,8 @@ import { initializeDatabase } from './config/database.js';
 import sheetsRouter from './routes/sheets.js';
 import roomsRouter from './routes/rooms.js';
 import monstersRouter from './routes/monsters.js';
+import soundsRouter from './routes/sounds.js';
+import diceArtRouter from './routes/diceArt.js';
 import authRouter from './routes/auth.js';
 
 const app = express();
@@ -20,8 +22,18 @@ app.disable('x-powered-by');
 const httpServer = createServer(app);
 const io = new Server(httpServer, {
   cors: {
-    origin: '*',
-    methods: ['GET', 'POST']
+    origin: process.env.NODE_ENV === 'production'
+      ? (process.env.CORS_ORIGIN || true)
+      : [
+          'http://localhost:5173',
+          'http://localhost:5175',
+          'http://localhost:3000',
+          'http://127.0.0.1:5173',
+          'http://127.0.0.1:5175',
+          'http://127.0.0.1:3000'
+        ],
+    methods: ['GET', 'POST'],
+    credentials: true
   }
 });
 
@@ -65,6 +77,8 @@ app.use('/auth', authRouter);
 app.use('/api', sheetsRouter);
 app.use('/api', roomsRouter);
 app.use('/api', monstersRouter);
+app.use('/api', soundsRouter);
+app.use('/api', diceArtRouter);
 
 // Basic health check
 app.get('/health', (req, res) => {

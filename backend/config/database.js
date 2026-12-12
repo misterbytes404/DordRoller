@@ -253,6 +253,40 @@ export async function initializeDatabase() {
       CREATE INDEX IF NOT EXISTS idx_custom_monsters_user_id ON custom_monsters(user_id);
     `);
 
+    // User sound uploads for OBS roll effects (BYTEA, account-scoped)
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS user_sounds (
+        id VARCHAR(16) PRIMARY KEY,
+        user_id VARCHAR(16) REFERENCES users(id) ON DELETE CASCADE,
+        slot VARCHAR(10) NOT NULL CHECK (slot IN ('roll', 'reveal', 'nat20', 'nat1')),
+        data BYTEA NOT NULL,
+        mime_type VARCHAR(50) NOT NULL,
+        original_filename VARCHAR(255) NOT NULL,
+        size_bytes INTEGER NOT NULL,
+        created_at TIMESTAMP DEFAULT NOW(),
+        UNIQUE(user_id, slot)
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_user_sounds_user_id ON user_sounds(user_id);
+    `);
+
+    // User dice art uploads for OBS sprite packs (BYTEA, account-scoped)
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS user_dice_art (
+        id VARCHAR(16) PRIMARY KEY,
+        user_id VARCHAR(16) REFERENCES users(id) ON DELETE CASCADE,
+        die_type VARCHAR(10) NOT NULL CHECK (die_type IN ('d4', 'd6', 'd8', 'd10', 'd12', 'd20')),
+        data BYTEA NOT NULL,
+        mime_type VARCHAR(50) NOT NULL,
+        original_filename VARCHAR(255) NOT NULL,
+        size_bytes INTEGER NOT NULL,
+        created_at TIMESTAMP DEFAULT NOW(),
+        UNIQUE(user_id, die_type)
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_user_dice_art_user_id ON user_dice_art(user_id);
+    `);
+
     console.log('✅ Database schema initialized (Twitch SSO, room membership, sessions)');
   } catch (err) {
     console.error('❌ Failed to initialize database schema:', err.message);
