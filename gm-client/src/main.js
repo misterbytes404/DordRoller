@@ -464,3 +464,4 @@ const monsterTracker = new MonsterTracker(socket, () => currentRoom);
 const playerTracker = new PlayerTracker(socket);
 const rollLog = new RollLog(socket, () => currentRoom);
 const overlaySettings = new OverlaySettings(socket, () => currentRoom, () => monsterTracker.monsters);
+monsterTracker.bindOverlaySettings(overlaySettings);
